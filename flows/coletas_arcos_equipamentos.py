@@ -8,6 +8,7 @@ from utils.text import remover_acentos
 from utils.email_form import render_email_config
 from services.txt_parser import parse_txt
 from io import BytesIO
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 
 def run(uploaded, email_user, senha):
     emails_unidades = carregar_emails(
@@ -38,8 +39,20 @@ def run(uploaded, email_user, senha):
     def to_excel(df):
         output = BytesIO()
 
+        # TXT pode conter caracteres de controle que o Excel não aceita.
+        # Limpa uma cópia apenas para exportação, preservando os dados do fluxo.
+        df_exportacao = df.apply(
+            lambda coluna: coluna.map(
+                lambda valor: (
+                    ILLEGAL_CHARACTERS_RE.sub("", valor)
+                    if isinstance(valor, str)
+                    else valor
+                )
+            )
+        )
+
         with pd.ExcelWriter(output, engine="openpyxl") as writer:
-            df.to_excel(writer, index=False, sheet_name="Dados")
+            df_exportacao.to_excel(writer, index=False, sheet_name="Dados")
 
         output.seek(0)
         return output
