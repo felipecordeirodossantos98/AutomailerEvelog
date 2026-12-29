@@ -90,7 +90,8 @@ def enviar_emails(lista_envios, email_user, senha):
                         msg.attach(MIMEText(corpo_html, "html"))
 
                         for nome, conteudo in anexos_processados:
-                            part = MIMEApplication(conteudo, _subtype="pdf")
+                            subtipo = "xml" if nome.lower().endswith(".xml") else "pdf"
+                            part = MIMEApplication(conteudo, _subtype=subtipo)
                             part.add_header(
                                 "Content-Disposition",
                                 "attachment",

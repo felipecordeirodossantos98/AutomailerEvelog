@@ -24,6 +24,7 @@ from flows import (
     coletas_tramontina,
     coletas_arcos_malotes,
     coletas_arcos_equipamentos,
+    envio_xmls,
 )
 
 st.set_page_config(
@@ -51,11 +52,17 @@ with col_form:
 
     uploaded = st.file_uploader(
         "Importar arquivos",
-        type=["xlsx", "xls", "csv", "txt"],
+        type=["xlsx", "xls", "csv", "txt", "xml"],
         accept_multiple_files=True
     )
 
-if uploaded:
+if uploaded and any(file.name.lower().endswith(".xml") for file in uploaded):
+    if not all(file.name.lower().endswith(".xml") for file in uploaded):
+        st.warning("Importe apenas arquivos XML para o fluxo de envio de XMLs.")
+    else:
+        envio_xmls.run(uploaded, email_user, senha)
+
+elif uploaded:
 
     tipo_fluxo = None
     precisa_escolher_fluxo = False
